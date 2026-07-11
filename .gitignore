@@ -1,0 +1,9 @@
+node_modules/
+.env
+outputs/nightshift-tuning-site/.env
+outputs/nightshift-tuning-site/data/
+outputs/nightshift-tuning-site/uploads/
+outputs/nightshift-tuning-site/private-downloads/
+outputs/nightshift-tuning-site/installers/
+outputs/*.zip
+*.log

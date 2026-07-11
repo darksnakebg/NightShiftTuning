@@ -1,0 +1,30 @@
+services:
+  - type: web
+    name: nightshift-tuning-portal
+    runtime: node
+    rootDir: outputs/nightshift-tuning-site
+    buildCommand: npm install
+    startCommand: npm start
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: ADMIN_EMAIL
+        value: dpenchev0301@gmail.com
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: APP_URL
+        sync: false
+      - key: SMTP_USER
+        value: dpenchev0301@gmail.com
+      - key: SMTP_PASS
+        sync: false
+      - key: MAIL_FROM
+        value: NightShift Tuning <dpenchev0301@gmail.com>
+      - key: DATA_DIR
+        value: /var/data/nightshift/data
+      - key: UPLOAD_DIR
+        value: /var/data/nightshift/uploads
+    disk:
+      name: nightshift-data
+      mountPath: /var/data/nightshift
+      sizeGB: 1
