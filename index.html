@@ -1,0 +1,394 @@
+﻿<!doctype html>
+<html lang="bg">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>NightShift Tuning Portal</title>
+    <meta name="description" content="NightShift Tuning portal for ECU files, credits, tickets and admin workflow." />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body class="portal-body auth-required">
+    <div class="auth-gate" id="authGate">
+      <div class="auth-card">
+        <div class="brand auth-brand">
+          <span class="brand-mark">NS</span>
+          <span><strong>NightShift</strong><small>Tuning</small></span>
+        </div>
+        <div class="auth-tabs">
+          <button class="active" type="button" data-auth-tab="login">Вход</button>
+          <button type="button" data-auth-tab="register">Регистрация</button>
+        </div>
+        <form id="loginForm" class="auth-form" method="post" action="/login-form">
+          <h1>Вход в портала</h1>
+          <div class="auth-alert hidden" id="authAlert"></div>
+          <label>Имейл <input name="email" type="email" required /></label>
+          <label>Парола <input name="password" type="password" required /></label>
+          <button class="btn primary" type="submit">Влез</button>
+          <a class="link-button" id="forgotPasswordBtn" href="/forgot-password">Забравена парола?</a>
+          <small class="auth-version">Login system active: server form mode</small>
+        </form>
+        <form id="registerForm" class="auth-form hidden" method="post" action="/register-form">
+          <h1>Нов клиент</h1>
+          <label>Име <input name="name" required minlength="2" /></label>
+          <label>Имейл <input name="email" type="email" required /></label>
+          <label>Телефон <input name="phone" type="tel" required /></label>
+          <label>Парола <input name="password" type="password" minlength="8" required /></label>
+          <label>Потвърди парола <input name="confirmPassword" type="password" minlength="8" required /></label>
+          <button class="btn primary" type="submit">Създай профил</button>
+        </form>
+      </div>
+    </div>
+
+    <header class="portal-header">
+      <a class="brand" href="#" data-view-link="dashboard">
+        <span class="brand-mark">NS</span>
+        <span><strong>NightShift</strong><small>Tuning</small></span>
+      </a>
+      <button class="nav-toggle" type="button" aria-label="Меню" aria-expanded="false">☰</button>
+      <nav class="main-nav portal-tabs" id="portalNav">
+        <button data-view-link="dashboard" type="button">Начало</button>
+        <button data-view-link="ecu-catalog" type="button">ECU файлове</button>
+        <button data-view-link="ecu-order" type="button">Custom ECU заявка</button>
+        <button data-view-link="credits" type="button">Кредити</button>
+        <button class="admin-only" data-view-link="admin" type="button">Админ портал</button>
+      </nav>
+      <div class="user-chip">
+        <div class="header-balance">Баланс: <strong id="creditBalance">0</strong> кредита</div>
+        <div class="notification-wrap">
+          <button class="icon-btn" id="notificationBtn" type="button" aria-label="Notifications">🔔<span id="notificationCount">0</span></button>
+          <div class="notification-menu hidden" id="notificationMenu"></div>
+        </div>
+        <button class="profile-dot profile-button" id="userLabel" title="Профил" type="button">♙</button>
+        <div class="menu-wrap">
+          <button class="btn small ghost menu-button" id="menuBtn" type="button">Меню ☰</button>
+          <div class="menu-dropdown hidden" id="menuDropdown">
+            <button data-view-link="dashboard" type="button">Начало</button>
+            <button data-view-link="ecu-catalog" type="button">ECU файлове</button>
+            <button data-view-link="ecu-order" type="button">Custom ECU заявка</button>
+            <button data-view-link="my-orders" type="button">Моите поръчки</button>
+            <button data-view-link="tickets" type="button">Тикети</button>
+            <button data-view-link="credits" type="button">Кредити</button>
+            <button data-view-link="app" type="button">Приложение</button>
+            <button data-view-link="paint" type="button">Боя</button>
+            <button data-view-link="hydro" type="button">Хидрографика</button>
+            <button data-view-link="gallery" type="button">Галерия</button>
+            <button data-view-link="forum" type="button">Форум</button>
+            <button data-view-link="profile" type="button">Профил / настройки</button>
+            <button data-view-link="contact" type="button">Контакти</button>
+            <button class="admin-only" data-view-link="admin" type="button">Админ портал</button>
+            <a href="/logout">Изход от профила</a>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main class="portal-main">
+      <section class="portal-view active" id="view-dashboard">
+        <div class="hero-panel">
+          <div>
+            <p class="eyebrow">NightShift Tuning</p>
+            <h1 id="homeTitle">Софтуер. Мощност. <span>Прецизност.</span></h1>
+            <p id="homeSubtitle">ECU tuning файлове, приложение, боя и хидрографика за автомобили, които трябва да се отличават.</p>
+            <div class="hero-actions">
+              <button class="btn hero-cta" id="homePrimaryButton" data-view-link="ecu-catalog" type="button">Разгледай ECU файлове</button>
+              <button class="btn ghost hero-cta" id="homeSecondaryButton" data-view-link="credits" type="button">Купи кредити</button>
+              <button class="btn ghost hero-cta" id="homeThirdButton" data-view-link="paint" type="button">Изпрати запитване</button>
+            </div>
+          </div>
+        </div>
+        <div class="cards six">
+          <article class="service-card feature-card"><span class="card-icon">▱</span><h3>ECU файлове</h3><p>Готови и персонализирани ECU tuning решения.</p><button class="btn ghost" data-view-link="ecu-catalog" type="button">Разгледай <span>›</span></button></article>
+          <article class="service-card feature-card"><span class="card-icon violet">⌁</span><h3>Приложение</h3><p>Нашето приложение за диагностика, логове и оптимизация.</p><button class="btn ghost" data-view-link="app" type="button">Научи повече <span>›</span></button></article>
+          <article class="service-card feature-card"><span class="card-icon purple">✦</span><h3>Боя</h3><p>Изпратете снимки и получете оферта.</p><button class="btn ghost" data-view-link="paint" type="button">Изпрати <span>›</span></button></article>
+          <article class="service-card feature-card"><span class="card-icon violet">◈</span><h3>Хидрографика</h3><p>Персонализирани детайли с уникален стил.</p><button class="btn ghost" data-view-link="hydro" type="button">Каталог <span>›</span></button></article>
+          <article class="service-card feature-card"><span class="card-icon">◎</span><h3>Кредити</h3><p>Купете кредити и плащайте в платформата.</p><button class="btn ghost" data-view-link="credits" type="button">Пакети <span>›</span></button></article>
+          <article class="service-card feature-card"><span class="card-icon purple">▣</span><h3>Галерия</h3><p>Вижте завършени проекти преди и след.</p><button class="btn ghost" data-view-link="gallery" type="button">Виж <span>›</span></button></article>
+        </div>
+        <div class="stats-grid home-stats" id="homeStats"></div>
+        <div class="benefit-strip">
+          <article><span class="benefit-icon">⌑</span><div><b>Доказано качество</b><span>Професионални решения за вашия автомобил</span></div></article>
+          <article><span class="benefit-icon amber">ϟ</span><div><b>Повече мощност</b><span>Оптимизация за максимално представяне</span></div></article>
+          <article><span class="benefit-icon gold">♕</span><div><b>Индивидуален подход</b><span>Всяка кола е различна. Ние го знаем.</span></div></article>
+          <article><span class="benefit-icon violet">◎</span><div><b>Поддръжка</b><span>Бърза и професионална поддръжка винаги на линия</span></div></article>
+        </div>
+      </section>
+
+      <section class="portal-view" id="view-ecu-catalog">
+        <div class="section-head"><p class="eyebrow">ECU catalog</p><h2>ECU файлове</h2><p>Готови услуги, филтри и бърз достъп до custom заявка.</p></div>
+        <div class="filter-bar">
+          <input id="ecuSearch" placeholder="Търси марка, модел, двигател, ECU..." />
+          <select id="ecuServiceFilter"><option value="">Всички услуги</option><option>Stage 1</option><option>Stage 2</option><option>DPF OFF</option><option>EGR OFF</option><option>AdBlue/SCR OFF</option><option>Custom Remap</option></select>
+          <button class="btn primary" data-view-link="ecu-order" type="button">Custom ECU заявка</button>
+        </div>
+        <div class="product-grid" id="ecuCatalog"></div>
+      </section>
+
+      <section class="portal-view" id="view-ecu-order">
+        <div class="section-head">
+          <p class="eyebrow">Custom ECU</p>
+          <h2>Custom ECU заявка</h2>
+        </div>
+        <form id="ecuOrderForm" class="wizard">
+          <div class="wizard-steps">
+            <button class="active" type="button" data-step="0">1. Автомобил</button>
+            <button type="button" data-step="1">2. Tuning</button>
+            <button type="button" data-step="2">3. Файлове</button>
+            <button type="button" data-step="3">4. Коментар</button>
+          </div>
+          <div class="wizard-page active">
+            <div class="form-grid">
+              <label>Мой автомобил <select name="vehicleId" id="vehicleSelect"><option value="">Избери или попълни ръчно</option></select></label>
+              <label>Марка <input name="make" required /></label>
+              <label>Модел <input name="model" required /></label>
+              <label>Година <input name="year" type="number" min="1980" max="2035" required /></label>
+              <label>VIN <input name="vin" /></label>
+              <label>Двигател <input name="engine" required placeholder="2.0 TDI, B48, OM642..." /></label>
+              <label>Скоростна кутия <input name="gearbox" placeholder="ZF8, DSG, manual..." /></label>
+              <label>Коне <input name="horsepower" type="number" min="1" required /></label>
+              <label>Нютони <input name="torque" type="number" min="1" required /></label>
+              <label>ECU <input name="ecu" placeholder="Bosch EDC17, MG1..." /></label>
+              <label>Метод на четене <input name="readMethod" placeholder="OBD, Bench, Boot..." /></label>
+            </div>
+          </div>
+          <div class="wizard-page">
+            <p class="form-note">Избери една или повече опции. Админът може да променя цените от портала.</p>
+            <div class="option-grid" id="tuningOptions"></div>
+            <div class="total-line">Общо: <strong id="orderTotal">0</strong> кредита</div>
+          </div>
+          <div class="wizard-page">
+            <div class="upload-grid">
+              <label class="upload-zone">ECU file <input name="ecuFile" type="file" required /></label>
+              <label class="upload-zone">ECU2 / ACM / DCU file <input name="ecu2File" type="file" /></label>
+              <label class="upload-zone">Support files <input name="supportFiles" type="file" multiple /></label>
+            </div>
+          </div>
+          <div class="wizard-page">
+            <label>Коментар към поръчката <textarea name="comment" rows="7" placeholder="Опиши какво искаш, проблеми, диагностика, желан резултат..."></textarea></label>
+            <button class="btn primary" type="submit">Поръчай</button>
+          </div>
+          <div class="wizard-actions">
+            <button class="btn ghost" id="prevStep" type="button">Назад</button>
+            <button class="btn primary" id="nextStep" type="button">Напред</button>
+          </div>
+        </form>
+      </section>
+
+      <section class="portal-view" id="view-my-orders">
+        <div class="section-head"><p class="eyebrow">История</p><h2>Моите поръчки</h2></div>
+        <div class="cards three" id="clientOrderSummary"></div>
+        <div id="clientOrders" class="order-list"></div>
+        <div class="section-head"><p class="eyebrow">Оферти</p><h2>Моите оферти</h2></div>
+        <div id="offersList" class="order-list"></div>
+      </section>
+
+      <section class="portal-view" id="view-profile">
+        <div class="section-head"><p class="eyebrow">Профил</p><h2>Моят dashboard</h2></div>
+        <div id="profileDashboard" class="profile-grid"></div>
+        <article class="form-panel profile-settings">
+          <h3>Настройки на профила</h3>
+          <form id="avatarForm" class="profile-photo-form">
+            <div class="profile-photo-preview" id="profilePhotoPreview">♙</div>
+            <label>Профилна снимка <input name="avatar" type="file" accept=".jpg,.jpeg,.png,.webp" required /></label>
+            <button class="btn primary" type="submit">Запази снимка</button>
+          </form>
+        </article>
+        <div class="two-col">
+          <article class="form-panel">
+            <h3>Моите автомобили</h3>
+            <form id="vehicleForm" class="compact-form">
+              <div class="form-grid">
+                <label>Марка <input name="make" required /></label>
+                <label>Модел <input name="model" required /></label>
+                <label>Година <input name="year" type="number" /></label>
+                <label>VIN <input name="vin" /></label>
+                <label>Двигател <input name="engine" /></label>
+                <label>Скоростна кутия <input name="gearbox" /></label>
+                <label>ECU <input name="ecu" /></label>
+                <label>Рег. номер <input name="plate" /></label>
+                <label class="wide">Снимка <input name="photo" type="file" accept=".jpg,.jpeg,.png,.webp" /></label>
+              </div>
+              <button class="btn primary" type="submit">Добави автомобил</button>
+            </form>
+            <div id="vehicleList" class="clean-list"></div>
+          </article>
+          <article class="form-panel">
+            <h3>Моите кредити</h3>
+            <div id="creditsOverview"></div>
+            <div id="creditHistory" class="clean-list"></div>
+          </article>
+        </div>
+      </section>
+
+      <section class="portal-view" id="view-tickets">
+        <div class="section-head"><p class="eyebrow">Support</p><h2>Тикети</h2></div>
+        <form id="newTicketForm" class="form-panel compact-form">
+          <h3>Нов тикет</h3>
+          <label>Ref номер на поръчка <input name="orderRef" placeholder="NST-000001" /></label>
+          <label>Тема <input name="subject" required /></label>
+          <label>Съобщение <textarea name="message" rows="4" required></textarea></label>
+          <button class="btn primary" type="submit">Изпрати тикет</button>
+        </form>
+        <div id="ticketList" class="ticket-list"></div>
+      </section>
+
+      <section class="portal-view" id="view-credits">
+        <div class="section-head"><p class="eyebrow">Кредити</p><h2>Купи кредити</h2></div>
+        <div class="credit-grid" id="creditPackages"></div>
+        <div class="payment-flow">
+          <div>
+            <h3>Данни за плащане</h3>
+            <dl class="payment-details">
+              <div><dt>Получател</dt><dd>NightShift Tuning Garage</dd></div>
+              <div><dt>IBAN</dt><dd>BG00 NSTG 0000 0000 0000 00</dd></div>
+              <div><dt>BIC/SWIFT</dt><dd>NSTGBGSF</dd></div>
+              <div><dt>Банка</dt><dd>Demo Bank Bulgaria</dd></div>
+              <div><dt>Revolut</dt><dd>@nightshifttuning</dd></div>
+              <div><dt>Основание</dt><dd id="paymentReason">Изберете пакет</dd></div>
+            </dl>
+          </div>
+          <form class="form-panel" id="paymentForm">
+            <h3>Качи платежен документ</h3>
+            <input type="hidden" name="package" />
+            <label>Файл JPG, PNG или PDF <input type="file" accept=".jpg,.jpeg,.png,.pdf" required /></label>
+            <button class="btn primary" type="submit">Изпрати за потвърждение</button>
+          </form>
+        </div>
+      </section>
+
+      <section class="portal-view" id="view-app">
+        <div class="product-card featured">
+          <span class="status">Версия 1.0 • Лиценз 12 месеца</span>
+          <h2>NightShift Desktop App</h2>
+          <p>Клиентско приложение за ECU заявки и tuning workflow.</p>
+          <div class="price-line"><strong>25</strong><span>кредита</span></div>
+          <button class="btn primary buy-btn" type="button" data-title="NightShift Desktop App" data-cost="25">Купи с кредити</button>
+          <a class="btn ghost app-download locked-download" id="appDownloadBtn" href="/api/download/app-installer">Отключва се след покупка</a>
+        </div>
+        <div class="cards three app-info-grid" id="appInfoGrid"></div>
+      </section>
+
+      <section class="portal-view" id="view-paint">
+        <div class="section-head"><p class="eyebrow">Боя и хидрографика</p><h2>Запитване</h2></div>
+        <form class="inquiry-form" id="inquiryForm">
+          <label>Име <input name="name" required /></label>
+          <label>Телефон <input name="phone" required /></label>
+          <label>Имейл <input name="email" type="email" required /></label>
+          <label>Тип услуга <select name="service" required><option value="">Избери</option><option>Боя</option><option>Хидрографика</option></select></label>
+          <label>Автомобил/детайл <input name="part" required /></label>
+          <label class="wide">Описание <textarea name="description" rows="5" required></textarea></label>
+          <label class="wide">Снимки <input type="file" accept=".jpg,.jpeg,.png" multiple /></label>
+          <button class="btn primary" type="submit">Изпрати</button>
+        </form>
+      </section>
+
+      <section class="portal-view" id="view-hydro">
+        <div class="section-head"><p class="eyebrow">Хидрографика</p><h2>Custom дизайн за детайли</h2><p>Карбон, камуфлаж, дърво, метал, racing стил и индивидуални шарки.</p></div>
+        <div class="cards three">
+          <article class="service-card"><h3>Карбон</h3><p>Интериорни и екстериорни детайли с carbon look.</p></article>
+          <article class="service-card"><h3>Racing стил</h3><p>Уникални шарки за спортен проект.</p></article>
+          <article class="service-card"><h3>Custom дизайн</h3><p>Индивидуална визия по снимка или идея.</p></article>
+        </div>
+        <form class="inquiry-form" id="hydroForm">
+          <input type="hidden" name="service" value="Хидрографика" />
+          <label>Име <input name="name" required /></label>
+          <label>Телефон <input name="phone" required /></label>
+          <label>Имейл <input name="email" type="email" required /></label>
+          <label>Детайл <input name="part" required /></label>
+          <label>Желана шарка <input name="pattern" placeholder="карбон, дърво, racing..." /></label>
+          <label class="wide">Описание <textarea name="description" rows="5" required></textarea></label>
+          <label class="wide">Снимки <input type="file" accept=".jpg,.jpeg,.png,.webp" multiple /></label>
+          <button class="btn primary" type="submit">Изпрати запитване</button>
+        </form>
+      </section>
+
+      <section class="portal-view" id="view-gallery">
+        <div class="section-head"><p class="eyebrow">Галерия</p><h2>Завършени проекти</h2><p>ECU, боя, хидрографика, интериор, екстериор, джанти и мото.</p></div>
+        <div class="filter-bar">
+          <select id="galleryFilter"><option value="">Всички категории</option><option>ECU</option><option>Боя</option><option>Хидрографика</option><option>Интериор</option><option>Екстериор</option><option>Джанти</option><option>Мото</option></select>
+        </div>
+        <div id="galleryGrid" class="gallery-grid"></div>
+      </section>
+
+      <section class="portal-view" id="view-forum">
+        <div class="section-head"><p class="eyebrow">Community</p><h2>Новини и форум</h2><p>Постове, снимки и видеа в изчистен feed.</p></div>
+        <div class="forum-shell">
+          <div class="forum-tabs">
+            <button class="active" data-forum-tab="news" type="button">Новини и обяви</button>
+            <button data-forum-tab="forum" type="button">Форум</button>
+          </div>
+          <div class="forum-panel active" id="newsPanel">
+            <div id="newsList" class="feed-list"></div>
+          </div>
+          <div class="forum-panel" id="forumPanel">
+            <form id="forumTopicForm" class="feed-composer">
+              <input name="title" placeholder="Заглавие на поста" required />
+              <textarea name="body" rows="4" placeholder="Напиши пост..." required></textarea>
+              <input name="media" type="file" accept=".jpg,.jpeg,.png,.webp,.mp4,.webm,.mov" multiple />
+              <button class="btn primary" type="submit">Публикувай</button>
+              <p class="form-note">Не са разрешени телефони, имейли и линкове.</p>
+            </form>
+            <div id="forumList" class="feed-list"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="portal-view" id="view-contact">
+        <div class="two-col">
+          <div><p class="eyebrow">Контакти</p><h2>NightShift Tuning</h2><ul class="contact-list"><li>Телефон: 0879 866 988</li><li>Facebook: NightShift Tuning Garage</li><li>Instagram: nightshift_tuning_garage</li><li>Локация: гр. София</li></ul></div>
+          <img class="business-card" src="assets/business-card.png" alt="NightShift Tuning визитка" />
+        </div>
+      </section>
+
+      <section class="portal-view admin-view" id="view-admin">
+        <div class="section-head"><p class="eyebrow">Админ портал</p><h2>NightShift Admin Dashboard</h2></div>
+        <div class="stats-grid" id="adminKpis"></div>
+        <div class="admin-dashboard-grid" id="adminDashboardTables"></div>
+        <div class="section-head"><p class="eyebrow">Работен поток</p><h2>Поръчки, тикети и цени</h2></div>
+        <div class="stats-grid" id="fileStats"></div>
+        <div class="admin-layout">
+          <article class="form-panel">
+            <h3>ECU поръчки</h3>
+            <div id="adminOrders" class="admin-list"></div>
+          </article>
+          <article class="form-panel">
+            <h3>Тикети</h3>
+            <div id="adminTickets" class="admin-list"></div>
+          </article>
+          <article class="form-panel">
+            <h3>Цени на tuning опции</h3>
+            <div id="adminOptions" class="admin-list"></div>
+          </article>
+        </div>
+        <div class="section-head"><p class="eyebrow">Управление</p><h2>Потребители, плащания, заявки и съдържание</h2></div>
+        <div class="admin-management-grid">
+          <article class="form-panel"><h3>Начална страница</h3><form id="adminHomeForm" class="compact-form"></form></article>
+          <article class="form-panel"><h3>Кредитни пакети</h3><div id="adminCreditPackages" class="admin-list"></div></article>
+          <article class="form-panel"><h3>Нова публикация</h3><form id="adminNewsForm" class="compact-form"><label>Заглавие <input name="title" required /></label><label>Текст <textarea name="body" rows="5" required></textarea></label><label>Снимки/видео <input name="media" type="file" accept=".jpg,.jpeg,.png,.webp,.mp4,.webm,.mov" multiple /></label><label class="inline-check"><input name="pinned" type="checkbox" /> Закачи най-горе</label><button class="btn primary" type="submit">Публикувай</button></form></article>
+        </div>
+        <div class="admin-management-grid">
+          <article class="form-panel"><h3>Потребители и роли</h3><div id="adminUsers" class="admin-list"></div></article>
+          <article class="form-panel"><h3>Плащания</h3><div id="adminPayments" class="admin-list"></div></article>
+          <article class="form-panel"><h3>Боя / Хидрографика заявки</h3><div id="adminInquiries" class="admin-list"></div></article>
+          <article class="form-panel"><h3>Оферти</h3><div id="adminOffers" class="admin-list"></div></article>
+          <article class="form-panel"><h3>ECU каталог</h3><div id="adminEcuProducts" class="admin-list"></div></article>
+          <article class="form-panel"><h3>Приложение и версии</h3><div id="adminAppVersions" class="admin-list"></div></article>
+          <article class="form-panel"><h3>Галерия</h3><div id="adminGallery" class="admin-list"></div></article>
+          <article class="form-panel"><h3>Промо кодове</h3><div id="adminPromos" class="admin-list"></div></article>
+          <article class="form-panel"><h3>Настройки и SEO</h3><div id="adminSettings" class="admin-list"></div></article>
+          <article class="form-panel"><h3>Admin logs / backup</h3><div id="adminLogs" class="admin-list"></div></article>
+        </div>
+      </section>
+    </main>
+    <div class="modal hidden" id="adminModal" aria-hidden="true">
+      <div class="modal-backdrop" data-close-modal></div>
+      <section class="modal-panel">
+        <button class="modal-close" data-close-modal type="button">×</button>
+        <div id="adminModalContent"></div>
+      </section>
+    </div>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <script src="auth-fallback.js?v=20260710-loginfix2"></script>
+    <script src="app.js?v=20260710-feedtabs1"></script>
+  </body>
+</html>
+
